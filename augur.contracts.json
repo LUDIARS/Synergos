@@ -21,6 +21,15 @@
       "module": "scripts/site/tests/contracts/valid-addresses.contract.mjs",
       "mode": "observe",
       "sample": 1
+    },
+    {
+      "id": "C-3",
+      "criterion": "C-3 readQuinnUdpLocks(): 両方の Cargo.lock で修正版 quinn-udp と配布元のチェックサムが一致する",
+      "symbol": "readQuinnUdpLocks",
+      "file": "scripts/site/tests/quinn-udp-locks.test.mjs",
+      "module": "scripts/site/tests/contracts/quinn-udp-locks.contract.mjs",
+      "mode": "observe",
+      "sample": 1
     }
   ]
 }
