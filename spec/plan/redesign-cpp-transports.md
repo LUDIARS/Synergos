@@ -622,7 +622,7 @@ transfer §6.3 の network namespace の構成に、`udp-blocked` (nftables で 
 
 | # | 問い | 判断者 | 既定の扱い (回答までの仮置き) |
 |---|---|---|---|
-| TQ1 | QUIC スタックを ngtcp2 で確定するか。XP1b の計測で TG-01 / TG-03 を満たさない場合に msquic (OpenSSL 版) へ替えるか | neco | ngtcp2 |
+| TQ1 (決定済み 2026-12-13: 推奨案を採る。`redesign-cpp-overview.md` §0.1) | QUIC スタックを ngtcp2 で確定するか。XP1b の計測で TG-01 / TG-03 を満たさない場合に msquic (OpenSSL 版) へ替えるか | neco | ngtcp2 |
 | TQ2 | OpenSSL を全 OS で source からビルドしてピン留めする方針に、custody (POSIX はシステムの OpenSSL、Windows は bcrypt) も揃えるか | neco | transport だけピン留め。custody は現状のまま |
 | TQ3 | native 同士の WebRTC を既定で有効にするか (QUIC + STUN の同時 open と relay で足りる場合が多い) | neco | 既定は無効。caps bit だけ定義 |
 | TQ4 | ブラウザの `web` 区分を作るか。作るなら Cernere に web-session の profile を依頼するか | neco + Cernere オーナー | 作らない (D-X08 の A だけ) |

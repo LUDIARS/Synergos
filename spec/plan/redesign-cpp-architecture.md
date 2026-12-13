@@ -458,7 +458,7 @@ S2 は既存フェーズ表に無い本書の追加で、目的は (1) UI・CLI�
 
 | ID | 問い | 既定案 | 判断者 |
 |---|---|---|---|
-| AQ1 | 非同期実行に standalone Asio + C++20 coroutine を採るか | 採る (§3.1 A) | neco |
+| AQ1 (決定済み 2026-12-13: 推奨案を採る。`redesign-cpp-overview.md` §0.1) | 非同期実行に standalone Asio + C++20 coroutine を採るか | 採る (§3.1 A) | neco |
 | AQ2 | デスクトップ外殻の最終形: Tauri (Rust 外殻) を残す / C++ webview 外殻に替える / C++ ネイティブ UI | 当面 Tauri を残し、S8 の時点で判断。security の「C++ desktop-gui」表記との整合もここで決める | neco |
 | AQ3 | Ars プラグインの置き場: Synergos repo に Rust で残す / Ars repo へ移す | Rust の IPC v2 client として Synergos に残す (Ars は Rust) | neco、Ars の所有者 |
 | AQ4 | Linux / macOS の実行時検証のホスト (WSL2 で Linux の netns 試験を行うか、別の Linux 機・Mac 機を用意するか) | Linux は WSL2 で MN-05 を試し、macOS は実機を用意するまで「未検証」 | neco (設備) |

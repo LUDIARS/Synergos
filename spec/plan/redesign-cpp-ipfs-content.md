@@ -426,7 +426,7 @@ IG-03〜IG-05、IG-07 を計測プロファイル `lan` と `wan100` で測る�
 
 | Q | 問い | 判断者 | 本書の既定 |
 |---|---|---|---|
-| IQ1 | [変更提案 P1] TXF2 の `blake3[32]` → `cid[36]` と `PROBE` / `DONT_HAVE` / `flags.sequential` の追加を TXF2 初版に入れるか | neco (契約の登録簿の所有者) | 入れる。不採用なら wire は blake3 のまま、CID36 は表示と CAR だけで使い、PROBE / DONT_HAVE だけを足す |
+| IQ1 (決定済み 2026-12-13: 推奨案を採る。`redesign-cpp-overview.md` §0.1) | [変更提案 P1] TXF2 の `blake3[32]` → `cid[36]` と `PROBE` / `DONT_HAVE` / `flags.sequential` の追加を TXF2 初版に入れるか | neco (契約の登録簿の所有者) | 入れる。不採用なら wire は blake3 のまま、CID36 は表示と CAR だけで使い、PROBE / DONT_HAVE だけを足す |
 | IQ2 | [変更提案 P3] manifest v2 の entry chunk を DAG-CBOR にし `manifest_root` を CID にするか | neco + Curare 担当 (SPEC-CU-collection-version) | 採らない (B)。UnixFS ディレクトリは export 時に派生 |
 | IQ3 | UnixFS の leaf を 256 KiB (kubo 既定) にするか 1 MiB にするか | neco | 256 KiB。1 MiB なら節点は 1/4 だが kubo 既定の root と一致しなくなる |
 | IQ4 | kubo との互換の水準: BLAKE3 の CAR を kubo が読めれば足りるか、sha2-256 の export を既定にするか | neco | BLAKE3 を既定。kubo の BLAKE3 対応が vector で否定されたら sha2-256 export を既定に切り替える |

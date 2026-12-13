@@ -19,6 +19,14 @@
 
 既存のオーナー決定 (2026-10-23 の 1〜9 と、ai-game 文書の決定 10) はそのまま有効である。各文書で既存の契約を変える必要がある箇所は、[変更提案] として差分で書いている。
 
+## 0.1 決定済みの問い (2026-12-13、利用者)
+
+| 問い | 決定 |
+|---|---|
+| AQ1 実行器 | standalone Asio + C++20 coroutine を採る |
+| TQ1 QUIC スタック | ngtcp2 (+ OpenSSL 3.5 の QUIC API) で確定する。msquic への切替は XP1b の計測で TG-01 / TG-03 を満たさない場合に限り、改めて判断する |
+| IQ1 TXF2 の内容 ID | TXF2 の `blake3[32]` を `cid[36]` (CID36) に置き換え、`PROBE` / `DONT_HAVE` / `flags.sequential` を TXF2 の初版に含める (ipfs の変更提案 P1) |
+
 ## 1. 文書と新設契約
 
 | 文書 | 内容 | 新設した契約 |
@@ -65,18 +73,15 @@ TXF2 の CID36 化 (ipfs の変更提案 P1) は、flag day 前の S0 で TXF2 �
 
 | 問い | 内容 | 出典 |
 |---|---|---|
-| 実行器 | standalone Asio を採るか | AQ1 (TQ11 を統合) |
 | デスクトップの外殻 | Tauri を残すか、C++ の外殻に替えるか | AQ2 |
 | 検証ホスト | Linux / macOS の実行時検証をどこで行うか | AQ4 |
 | ビルド予算 | 25 分 / 8 GiB で確定するか | AQ5 |
 | S2 の使用範囲 | S2 の daemon を実プロジェクトで使ってよいか | AQ6 |
 | MPL-2.0 | libdatachannel を受け入れるか | AQ8 (TQ12 を統合) |
-| QUIC スタック | ngtcp2 で確定するか | TQ1 |
 | OpenSSL | custody もピン留めに揃えるか、custody の digest を BLAKE3 と自前の SHA-256 に寄せるか (S3 の前に決める) | AQ12 = TQ2 |
 | WebRTC | native 同士の WebRTC を既定で有効にするか | TQ3 |
 | ブラウザ参加者 | web peer を作るか (Cernere と共同) | TQ4 |
 | WebTransport | 作るか | TQ5 |
-| TXF2 の CID36 化 | TXF2 を CID36 にするか | IQ1 |
 | manifest | manifest v2 を DAG-CBOR にするか (Curare と共同) | IQ2 |
 | leaf の大きさ | UnixFS の leaf を 256 KiB にするか 1 MiB にするか | IQ3 |
 | kubo 互換 | kubo との互換をどの水準にするか | IQ4 |
@@ -86,5 +91,5 @@ TXF2 の CID36 化 (ipfs の変更提案 P1) は、flag day 前の S0 で TXF2 �
 ## 5. 次の一手
 
 1. 3 文書と本書を Revisor の 1 PR で取り込む (S0 の文書部分)。
-2. 未決事項のうち、実行器・QUIC スタック・TXF2 の CID36 化の 3 つを先に決める。S1 の着手 (`synergos_exec` と `synergos_cid`) にはこの 3 つが要る。
+2. S1 の着手に要る 3 つの問い (実行器・QUIC スタック・TXF2 の CID36 化) は §0.1 で決定済み。S3 の前に AQ12 (OpenSSL の揃え方) を決める。
 3. S1 は architecture §6.6 の系列に分けて、複数セッションで並行に進める。
