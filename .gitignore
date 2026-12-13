@@ -26,3 +26,6 @@ synergos-control-store.*.tmp
 
 # Excubitor site 運用のデータ (レジストリ・custody 保管物・生成した control.toml)
 /data/site/
+
+# Anatomia などのツールが根に書くログ (Revisor の自動修正コミットに混ぜない)
+/logs/

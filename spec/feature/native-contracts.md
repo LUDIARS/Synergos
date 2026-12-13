@@ -79,3 +79,33 @@ Custody cryptography/publication is governed by SPEC-SY-opaque-custody and
 SPEC-SY-custody-durability in `opaque-custody.md`. Test constructors and platform
 resource destructors are exercised by their owning test/library; absence of
 static call edges is not proof they are unused.
+
+## Path policy primitive
+
+`synergos-core/native/path_policy.cpp` implements the lexical part of
+SPEC-SY-path-policy (`spec/plan/redesign-security.md` §4.13) as
+`is_writable_asset_path`, declared in
+`synergos-core/native/include/synergos/core/path_policy.hpp`. Receive, restore
+and checkout must call it before they write a network-supplied path. It keeps
+the structural rules of `is_safe_relative_path` and also rejects these:
+
+- the protected names from the contract at any depth, after ASCII case folding
+- names that only differ from a protected name by HFS+ ignorable code points,
+  or by KELVIN SIGN or LONG S
+- segments that end in a dot or a space
+- 8.3 short names (`NAME~N`, `NAME~N.EXT`)
+- Windows device names, with or without an extension
+- `*.lnk`
+- invalid UTF-8
+
+`is_safe_relative_path` keeps its narrower rule for metadata keys. Existing
+manifests that list, for example, `.vscode/` entries still decode. Such entries
+are not written from the network.
+
+Not yet covered here: NFC identity normalization, full Unicode case folding
+beyond the code points above, exec bits, and handle-relative opening
+(`RESOLVE_BENEATH`, `O_NOFOLLOW_ANY`, opening relative to the root handle).
+These remain required layers of the receive pipeline.
+`synergos-core/native/tests/path_policy_test.cpp` covers AT-SY-SEC-03 lexically
+(`.GIT/hooks/x` and `.SYNERGOS/` are rejected). Its Windows run is evidence for
+the lexical rule only, not for file system behavior on macOS or Linux.
