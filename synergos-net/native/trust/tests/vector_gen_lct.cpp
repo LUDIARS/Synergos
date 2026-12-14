@@ -206,7 +206,7 @@ std::map<std::string, lct::IssuerKey> issuer_map() {
     return out;
 }
 
-yyjson_mut_val* string_array(JsonWriter& w, const std::set<std::string>& items) {
+JsonWriter::Node* string_array(JsonWriter& w, const std::set<std::string>& items) {
     auto* a = w.arr();
     for (const auto& s : items) w.push(a, w.str(s));
     return a;

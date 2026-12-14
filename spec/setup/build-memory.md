@@ -34,6 +34,10 @@ JSON configuration. The change should not be attributed to the JSON library alon
 - One JSON dependency, yyjson, replaces nlohmann/json. No second JSON parser is
   retained in the build. JSON5, Pointer/Patch, incremental parsing and custom
   fast floating conversion are disabled; strict UTF-8/integer checks remain.
+  (2026-12-13: JSON now goes through the LUDIARS common library Lapilli::core,
+  which uses nlohmann_json, SPEC-SY-json-codec. The measurements above are from
+  the yyjson build and have not been repeated; the nlohmann/json figure above is
+  the earlier Visual Studio-generator build.)
 - Windows hashing uses the OS CNG library. No new crypto or UI framework is added.
 - NMake is bundled with the installed compiler; no new build tool is installed.
 - Measurement uses Python standard-library ctypes and Windows process APIs;

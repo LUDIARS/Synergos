@@ -1,33 +1,31 @@
 #include "token_surgery.h"
 #include "synergos/trust/jcs.h"
-#include <yyjson.h>
-#include <cstdlib>
-#include <memory>
+#include "synergos/codec/json.hpp"
 #include <stdexcept>
 
 namespace synergos::trust::test {
 namespace {
 
-std::string write(yyjson_val* v) {
-    std::size_t len{};
-    std::unique_ptr<char, decltype(&std::free)> text(yyjson_val_write(v, 0, &len), std::free);
-    if (!text) throw std::runtime_error("cannot write token part");
-    return jcs::canonicalize({text.get(), len});
+namespace json = synergos::codec::json;
+
+std::string write(const json::Value* v) {
+    if (!v) throw std::runtime_error("missing token part");
+    return jcs::canonicalize(json::serialize(*v));
 }
 
 } // namespace
 
 RawToken open_token(std::string_view token) {
     const auto raw = base64url_decode(token);
-    const std::string json(raw.begin(), raw.end());
-    std::unique_ptr<yyjson_doc, decltype(&yyjson_doc_free)> doc(yyjson_read(json.data(), json.size(), 0), yyjson_doc_free);
-    auto* root = yyjson_doc_get_root(doc.get());
-    if (!yyjson_is_obj(root)) throw std::runtime_error("token is not an object");
+    const std::string text(raw.begin(), raw.end());
+    const auto doc = json::Document::parse(text);
+    const auto* root = doc.root();
+    if (!json::is_obj(root)) throw std::runtime_error("token is not an object");
     RawToken out;
-    auto it = yyjson_arr_iter_with(yyjson_obj_get(root, "blocks"));
-    while (auto* block = yyjson_arr_iter_next(&it))
-        out.blocks.emplace_back(write(yyjson_obj_get(block, "body")), yyjson_get_str(yyjson_obj_get(block, "sig")));
-    out.proof = write(yyjson_obj_get(root, "proof"));
+    if (const auto* blocks = json::arr(json::get(root, "blocks")))
+        for (const auto& block : *blocks)
+            out.blocks.emplace_back(write(json::get(&block, "body")), std::string(json::str(json::get(&block, "sig"))));
+    out.proof = write(json::get(root, "proof"));
     return out;
 }
 

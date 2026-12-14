@@ -13,6 +13,17 @@
       "domain": "network-transport"
     },
     {
+      "decoder_id": "codec.json",
+      "protocol": "json",
+      "version": 1,
+      "kind": "document",
+      "max_len": 67108864,
+      "max_items": null,
+      "target": "fuzz/targets/codec.json.cpp",
+      "corpus_dir": "fuzz/codec.json",
+      "domain": "network-transport"
+    },
+    {
       "decoder_id": "core.manifest",
       "protocol": "metadata",
       "version": 1,

@@ -54,14 +54,14 @@ v2 receipt. No successful transfer, storage or redemption is reported here.
 
 CapabilityError exposes only generic public failure names and 403/503 mapping;
 tokens, seeds, scope identifiers and internal paths are not included in errors.
-The yyjson document is RAII-owned and returned strings are copies, so no view
-outlives it. Optional sizes distinguish missing metadata from real zero bytes.
+The JSON document (`synergos::codec::json::Document`, SPEC-SY-json-codec) owns
+its tree and returned strings are copies, so no view outlives it. Optional sizes distinguish missing metadata from real zero bytes.
 The operation defaults to unspecified (denied), numeric outputs to zero, and
 arithmetic checks order values before subtraction or inclusive addition. There
 is no retained shared mutable state, thread, socket, process or startup traffic.
 
-Existing yyjson/Monocypher/Bcrypt/standard C++ dependencies are reused without
-new packages. No custom HTTP parser, cryptography, service listener or network
+Existing Lapilli::core JSON (nlohmann_json, through `synergos_codec`)/Monocypher/Bcrypt/standard C++
+dependencies are reused without new packages. No custom HTTP parser, cryptography, service listener or network
 transport is introduced. This library currently has no production caller.
 Windows MSVC Release compilation of the new request-boundary executable passes;
 it is not executed locally (tests=false). Linux/macOS compilation, native review

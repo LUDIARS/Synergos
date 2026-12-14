@@ -1,6 +1,6 @@
 // LCT の caveat: 閉じた語彙の読み取り・積集合 (狭めるだけ)・JCS 正規形への書き出し (翻訳単位の内部用)。
 #pragma once
-#include <yyjson.h>
+#include "synergos/codec/json.hpp"
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -24,7 +24,7 @@ struct Caveats {
 };
 
 /// 閉じた語彙で読む。未知の名前は lct.unknown_caveat、値の形が違えば lct.bad_caveat。
-Caveats parse_caveats(yyjson_val* obj);
+Caveats parse_caveats(const codec::json::Value* obj);
 Caveats parse_caveats_text(std::string_view caveats_json);
 
 /// e (これまでの積集合) に n (新しい block) を重ねる。広げようとしたら lct.widened。

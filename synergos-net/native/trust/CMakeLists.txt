@@ -15,7 +15,7 @@ target_include_directories(synergos_monocypher PUBLIC ${monocypher_SOURCE_DIR}/s
 add_library(synergos_trust_native STATIC
   error.cpp jcs.cpp crypto.cpp envelope.cpp caveats.cpp profile_rules.cpp lct.cpp receipt.cpp)
 target_include_directories(synergos_trust_native PUBLIC include)
-target_link_libraries(synergos_trust_native PUBLIC synergos_native_options PRIVATE yyjson synergos_monocypher)
+target_link_libraries(synergos_trust_native PUBLIC synergos_native_options PRIVATE synergos_codec synergos_monocypher)
 if(WIN32)
   target_link_libraries(synergos_trust_native PRIVATE bcrypt)
 endif()
@@ -23,6 +23,6 @@ endif()
 if(BUILD_TESTING)
   add_executable(synergos_trust_test tests/trust_test.cpp tests/vectors.cpp tests/vector_gen.cpp tests/vector_gen_lct.cpp
     tests/vector_gen_receipt.cpp tests/token_surgery.cpp)
-  target_link_libraries(synergos_trust_test PRIVATE synergos_trust_native yyjson)
+  target_link_libraries(synergos_trust_test PRIVATE synergos_trust_native synergos_codec)
   add_test(NAME native.trust COMMAND synergos_trust_test "${PROJECT_SOURCE_DIR}/spec/vectors")
 endif()

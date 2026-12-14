@@ -5,6 +5,7 @@
     { "glob": "synergos-core/native/tests/**", "layer": "application" },
     { "glob": "synergos-custody/native/tests/**", "layer": "application" },
     { "glob": "synergos-ipc/native/tests/**", "layer": "application" },
+    { "glob": "synergos-ipc/native/codec/tests/**", "layer": "application" },
     { "glob": "synergos-net/native/trust/tests/**", "layer": "application" },
     { "glob": "fuzz/**", "layer": "application" },
     { "glob": "scripts/gate/**", "layer": "application" },
@@ -15,6 +16,8 @@
     { "glob": "synergos-net/native/trust/include/**", "layer": "domain" },
     { "glob": "synergos-ipc/native/*.cpp", "layer": "infrastructure" },
     { "glob": "synergos-ipc/native/include/**", "layer": "infrastructure" },
+    { "glob": "synergos-ipc/native/codec/*.cpp", "layer": "infrastructure" },
+    { "glob": "synergos-ipc/native/codec/include/**", "layer": "infrastructure" },
     { "glob": "synergos-custody/native/*.cpp", "layer": "infrastructure" },
     { "glob": "synergos-custody/native/include/**", "layer": "infrastructure" }
   ],

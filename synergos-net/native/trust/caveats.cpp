@@ -27,7 +27,7 @@ bool storage_key(std::string_view key) {
     return std::all_of(key.begin(), key.end(), [](char c) { return c > 0x20 && c < 0x7f; });
 }
 
-std::int64_t non_negative(yyjson_val* v, std::string_view name) {
+std::int64_t non_negative(const json::Value* v, std::string_view name) {
     if (!is_int(v) || as_int(v) < 0) fail(Code::lct_bad_caveat, std::string(name) + " must be a non-negative integer");
     return as_int(v);
 }
@@ -38,23 +38,22 @@ bool subset(const std::set<T>& narrower, const std::set<T>& wider) {
 }
 
 /// SPEC-SY-decode-bounds: 要素を読む前に要素数を上限で切る。
-void items_bounded(yyjson_val* array, std::string_view name) {
-    const auto size = yyjson_arr_size(array);
+void items_bounded(const json::Value* array, std::string_view name) {
+    const auto size = json::arr_size(array);
     if (size > max_caveat_items)
         fail(Code::decode_too_large, "trust.lct " + std::string(name) + ": " + std::to_string(size) + " > " + std::to_string(max_caveat_items));
 }
 
 } // namespace
 
-Caveats parse_caveats(yyjson_val* obj) {
-    if (!yyjson_is_obj(obj)) fail(Code::lct_malformed, "caveats must be an object");
+Caveats parse_caveats(const json::Value* obj) {
+    if (!json::is_obj(obj)) fail(Code::lct_malformed, "caveats must be an object");
     Caveats c;
-    auto it = yyjson_obj_iter_with(obj);
-    while (auto* key = yyjson_obj_iter_next(&it)) {
-        const auto name = sv(key);
-        auto* v = yyjson_obj_iter_get_val(key);
+    for (const auto& entry : *json::obj(obj)) {
+        const std::string_view name = entry.first;
+        const auto* v = &entry.second;
         if (std::find(string_caveats.begin(), string_caveats.end(), name) != string_caveats.end()) {
-            if (!yyjson_is_str(v) || yyjson_get_len(v) == 0) fail(Code::lct_bad_caveat, std::string(name) + " must be a non-empty string");
+            if (!json::is_str(v) || json::str(v).empty()) fail(Code::lct_bad_caveat, std::string(name) + " must be a non-empty string");
             if (name == "download_name" && !safe_name(sv(v))) fail(Code::lct_bad_caveat, "download_name must be a safe ASCII basename");
             if (name == "prefix" && !storage_key(sv(v))) fail(Code::lct_bad_caveat, "prefix must be a storage key prefix");
             c.strings.emplace(std::string(name), std::string(sv(v)));
@@ -66,34 +65,34 @@ Caveats parse_caveats(yyjson_val* obj) {
         else if (name == "max_bytes") c.max_bytes = non_negative(v, name);
         else if (name == "max_bytes_per_hour") c.max_bytes_per_hour = non_negative(v, name);
         else if (name == "ops" || name == "object_keys" || name == "orgs") {
-            if (!yyjson_is_arr(v)) fail(Code::lct_bad_caveat, std::string(name) + " must be an array");
+            if (!json::is_arr(v)) fail(Code::lct_bad_caveat, std::string(name) + " must be an array");
             items_bounded(v, name);
             std::set<std::string> items;
-            auto ai = yyjson_arr_iter_with(v);
-            while (auto* item = yyjson_arr_iter_next(&ai)) {
-                if (!yyjson_is_str(item) || yyjson_get_len(item) == 0) fail(Code::lct_bad_caveat, std::string(name) + " entries must be strings");
+            for (const auto& element : *json::arr(v)) {
+                const auto* item = &element;
+                if (!json::is_str(item) || json::str(item).empty()) fail(Code::lct_bad_caveat, std::string(name) + " entries must be strings");
                 if (name == "object_keys" && !storage_key(sv(item))) fail(Code::lct_bad_caveat, "object_keys entry is not a storage key");
                 items.emplace(sv(item));
             }
             (name == "ops" ? c.ops : name == "orgs" ? c.orgs : c.object_keys) = std::move(items);
         } else if (name == "projects") {
-            if (!yyjson_is_arr(v)) fail(Code::lct_bad_caveat, "projects must be an array");
+            if (!json::is_arr(v)) fail(Code::lct_bad_caveat, "projects must be an array");
             items_bounded(v, name);
             std::set<std::pair<std::string, std::string>> items;
-            auto ai = yyjson_arr_iter_with(v);
-            while (auto* item = yyjson_arr_iter_next(&ai)) {
-                auto* ref = yyjson_obj_get(item, "project_ref");
-                auto* role = yyjson_obj_get(item, "role");
-                if (!yyjson_is_obj(item) || yyjson_obj_size(item) != 2 || !yyjson_is_str(ref) || !yyjson_is_str(role)
+            for (const auto& element : *json::arr(v)) {
+                const auto* item = &element;
+                auto* ref = json::get(item, "project_ref");
+                auto* role = json::get(item, "role");
+                if (!json::is_obj(item) || json::obj_size(item) != 2 || !json::is_str(ref) || !json::is_str(role)
                     || std::find(roles.begin(), roles.end(), sv(role)) == roles.end())
                     fail(Code::lct_bad_caveat, "projects entries are {project_ref, role}");
                 items.emplace(std::string(sv(ref)), std::string(sv(role)));
             }
             c.projects = std::move(items);
         } else if (name == "byte_range") {
-            if (!yyjson_is_arr(v) || yyjson_arr_size(v) != 2) fail(Code::lct_bad_caveat, "byte_range is [start, end]");
-            const auto start = non_negative(yyjson_arr_get(v, 0), name);
-            const auto end = non_negative(yyjson_arr_get(v, 1), name);
+            if (!json::is_arr(v) || json::arr_size(v) != 2) fail(Code::lct_bad_caveat, "byte_range is [start, end]");
+            const auto start = non_negative(json::at(v, 0), name);
+            const auto end = non_negative(json::at(v, 1), name);
             if (start > end) fail(Code::lct_bad_caveat, "byte_range start exceeds end");
             c.byte_range = std::make_pair(start, end);
         } else {
@@ -192,8 +191,8 @@ std::string to_json(const Caveats& c) {
 
 Caveats parse_caveats_text(std::string_view caveats_json) {
     const auto canonical = jcs::canonicalize(caveats_json);
-    Doc doc(yyjson_read(canonical.data(), canonical.size(), 0), yyjson_doc_free);
-    return parse_caveats(yyjson_doc_get_root(doc.get()));
+    const auto doc = json::Document::parse(canonical) /* JCS 正規形なので "-0" も重複キーも無い */;
+    return parse_caveats(doc.root());
 }
 
 } // namespace synergos::trust::lct::detail

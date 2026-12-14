@@ -1,6 +1,6 @@
 add_library(synergos_custody_native STATIC signature.cpp canonical.cpp partial_file.cpp capability_gate.cpp journal.cpp journal_file.cpp journal_row.cpp)
 target_include_directories(synergos_custody_native PUBLIC include)
-target_link_libraries(synergos_custody_native PUBLIC synergos_native_options synergos_trust_native PRIVATE yyjson)
+target_link_libraries(synergos_custody_native PUBLIC synergos_native_options synergos_trust_native PRIVATE synergos_codec)
 if(WIN32)
   target_sources(synergos_custody_native PRIVATE digest_windows.cpp durable_windows.cpp)
   target_link_libraries(synergos_custody_native PRIVATE bcrypt)

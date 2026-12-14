@@ -4,7 +4,7 @@
 #include "synergos/trust/envelope.h"
 #include "synergos/trust/error.h"
 #include "synergos/trust/jcs.h"
-#include <yyjson.h>
+#include "synergos/codec/json.hpp"
 #include <algorithm>
 #include <array>
 #include <memory>
@@ -12,7 +12,7 @@
 namespace synergos::trust::receipt {
 namespace {
 
-using Doc = std::unique_ptr<yyjson_doc, decltype(&yyjson_doc_free)>;
+namespace json = synergos::codec::json;
 
 constexpr std::array<std::string_view, 15> keys{
     "alg", "byteLength", "digests", "durability", "exp", "iat", "iss", "kid", "locations", "nonce",
@@ -68,32 +68,31 @@ std::string to_json(const Receipt& r) {
     return jcs::canonicalize(json);
 }
 
-std::string text(yyjson_val* obj, const char* key) {
-    auto* v = yyjson_obj_get(obj, key);
-    if (!yyjson_is_str(v)) malformed(std::string(key) + " must be a string");
-    return {yyjson_get_str(v), yyjson_get_len(v)};
+std::string text(const json::Value* obj, const char* key) {
+    auto* v = json::get(obj, key);
+    if (!json::is_str(v)) malformed(std::string(key) + " must be a string");
+    return std::string(json::str(v));
 }
 
-std::int64_t integer(yyjson_val* obj, const char* key) {
-    auto* v = yyjson_obj_get(obj, key);
-    if (yyjson_is_uint(v)) return static_cast<std::int64_t>(yyjson_get_uint(v));
-    if (yyjson_is_sint(v)) return yyjson_get_sint(v);
+std::int64_t integer(const json::Value* obj, const char* key) {
+    auto* v = json::get(obj, key);
+    if (json::is_int(v)) return json::get_sint(v);
     malformed(std::string(key) + " must be an integer");
 }
 
-yyjson_val* array(yyjson_val* obj, const char* key, std::size_t max) {
-    auto* v = yyjson_obj_get(obj, key);
-    if (!yyjson_is_arr(v)) malformed(std::string(key) + " must be an array");
-    bounded(yyjson_arr_size(v), max, key); // 要素を読む前に切る
+const json::Value* array(const json::Value* obj, const char* key, std::size_t max) {
+    auto* v = json::get(obj, key);
+    if (!json::is_arr(v)) malformed(std::string(key) + " must be an array");
+    bounded(json::arr_size(v), max, key); // 要素を読む前に切る
     return v;
 }
 
 Receipt parse(const std::string& canonical) {
-    Doc doc(yyjson_read(canonical.data(), canonical.size(), 0), yyjson_doc_free);
-    auto* root = yyjson_doc_get_root(doc.get());
-    if (!yyjson_is_obj(root) || yyjson_obj_size(root) != keys.size()) malformed("receipt must have exactly the v2 fields");
+    const auto doc = json::Document::parse(canonical); // JCS 正規形と照合済み
+    const auto* root = doc.root();
+    if (!json::is_obj(root) || json::obj_size(root) != keys.size()) malformed("receipt must have exactly the v2 fields");
     for (const auto key : keys)
-        if (!yyjson_obj_get(root, std::string(key).c_str())) malformed("missing field " + std::string(key));
+        if (!json::get(root, key)) malformed("missing field " + std::string(key));
     if (integer(root, "v") != 2) malformed("v must be 2");
     if (text(root, "alg") != "Ed25519") malformed("alg must be Ed25519");
     Receipt r;
@@ -111,15 +110,15 @@ Receipt parse(const std::string& canonical) {
     if (durability == "durable_single") r.durability = Durability::durable_single;
     else if (durability == "durable_replicated") r.durability = Durability::durable_replicated;
     else malformed("unknown durability");
-    auto it = yyjson_arr_iter_with(array(root, "digests", max_digests));
-    while (auto* d = yyjson_arr_iter_next(&it)) {
-        if (!yyjson_is_obj(d) || yyjson_obj_size(d) != 2) malformed("digest entries are {alg, value}");
+    for (const auto& element : *json::arr(array(root, "digests", max_digests))) {
+        const auto* d = &element;
+        if (!json::is_obj(d) || json::obj_size(d) != 2) malformed("digest entries are {alg, value}");
         r.digests.push_back({text(d, "alg"), text(d, "value")});
     }
-    auto lit = yyjson_arr_iter_with(array(root, "locations", max_locations));
-    while (auto* l = yyjson_arr_iter_next(&lit)) {
-        if (!yyjson_is_str(l)) malformed("locations entries must be strings");
-        r.locations.emplace_back(yyjson_get_str(l), yyjson_get_len(l));
+    for (const auto& element : *json::arr(array(root, "locations", max_locations))) {
+        const auto* l = &element;
+        if (!json::is_str(l)) malformed("locations entries must be strings");
+        r.locations.emplace_back(json::str(l));
     }
     check(r);
     return r;

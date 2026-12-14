@@ -2,17 +2,18 @@
 // @decoder trust.jcs
 #include "synergos/trust/jcs.h"
 #include "synergos/trust/error.h"
-#include <yyjson.h>
+#include "synergos/codec/json.hpp"
 #include <algorithm>
 #include <memory>
+#include <utility>
 #include <vector>
 
 namespace synergos::trust::jcs {
 namespace {
 
-using Doc = std::unique_ptr<yyjson_doc, decltype(&yyjson_doc_free)>;
+namespace json = synergos::codec::json;
 
-/// UTF-8 (yyjson が検証済み) を UTF-16 コード単位列に直す。JCS はキーを UTF-16 単位で並べる。
+/// UTF-8 (synergos_codec が検証済み) を UTF-16 コード単位列に直す。JCS はキーを UTF-16 単位で並べる。
 std::vector<std::uint16_t> utf16(std::string_view s) {
     std::vector<std::uint16_t> out;
     out.reserve(s.size());
@@ -38,77 +39,48 @@ std::vector<std::uint16_t> utf16(std::string_view s) {
     return out;
 }
 
-void append_quoted(std::string_view s, std::string& out) {
-    constexpr char hex[] = "0123456789abcdef";
-    out += '"';
-    for (const char ch : s) {
-        const auto c = static_cast<unsigned char>(ch);
-        switch (c) {
-        case '"': out += "\\\""; break;
-        case '\\': out += "\\\\"; break;
-        case 0x08: out += "\\b"; break;
-        case 0x09: out += "\\t"; break;
-        case 0x0a: out += "\\n"; break;
-        case 0x0c: out += "\\f"; break;
-        case 0x0d: out += "\\r"; break;
-        default:
-            if (c < 0x20) {
-                out += "\\u00";
-                out += hex[c >> 4];
-                out += hex[c & 15];
-            } else {
-                out += ch;
-            }
-        }
-    }
-    out += '"';
-}
-
-std::string_view str(yyjson_val* v) { return {yyjson_get_str(v), yyjson_get_len(v)}; }
-
-void append(yyjson_val* v, std::string& out, unsigned depth) {
+void append(const json::Value* v, std::string& out, unsigned depth) {
     // depth は 0 始まりなので段数は depth + 1。
     if (depth >= max_depth) throw TrustError(Code::jcs_too_deep, "nesting exceeds 128");
-    if (yyjson_is_obj(v)) {
-        struct Entry { yyjson_val* key; std::vector<std::uint16_t> order; };
+    if (const auto* object = json::obj(v)) {
+        struct Entry { const json::Object::value_type* member; std::vector<std::uint16_t> order; };
         std::vector<Entry> entries;
-        auto it = yyjson_obj_iter_with(v);
-        while (auto* key = yyjson_obj_iter_next(&it)) entries.push_back({key, utf16(str(key))});
+        entries.reserve(object->size());
+        for (const auto& member : *object) entries.push_back({&member, utf16(member.first)});
         std::sort(entries.begin(), entries.end(), [](const Entry& a, const Entry& b) { return a.order < b.order; });
         out += '{';
         for (std::size_t i = 0; i < entries.size(); ++i) {
             if (i && entries[i - 1].order == entries[i].order) throw TrustError(Code::jcs_duplicate_key, "duplicate object key");
             if (i) out += ',';
-            append_quoted(str(entries[i].key), out);
+            json::append_quoted(entries[i].member->first, out);
             out += ':';
-            append(yyjson_obj_iter_get_val(entries[i].key), out, depth + 1);
+            append(&entries[i].member->second, out, depth + 1);
         }
         out += '}';
-    } else if (yyjson_is_arr(v)) {
+    } else if (const auto* array = json::arr(v)) {
         out += '[';
-        auto it = yyjson_arr_iter_with(v);
         bool first = true;
-        while (auto* item = yyjson_arr_iter_next(&it)) {
+        for (const auto& item : *array) {
             if (!first) out += ',';
             first = false;
-            append(item, out, depth + 1);
+            append(&item, out, depth + 1);
         }
         out += ']';
-    } else if (yyjson_is_str(v)) {
-        append_quoted(str(v), out);
-    } else if (yyjson_is_real(v)) {
+    } else if (json::is_str(v)) {
+        json::append_quoted(json::str(v), out);
+    } else if (json::is_real(v)) {
         throw TrustError(Code::jcs_float, "floating point numbers are not allowed");
-    } else if (yyjson_is_uint(v)) {
-        const auto n = yyjson_get_uint(v);
+    } else if (json::is_uint(v)) {
+        const auto n = json::get_uint(v);
         if (n > static_cast<std::uint64_t>(max_safe_integer)) throw TrustError(Code::jcs_unsafe_integer, "integer exceeds 2^53-1");
         out += std::to_string(n);
-    } else if (yyjson_is_sint(v)) {
-        const auto n = yyjson_get_sint(v);
-        if (n < -max_safe_integer || n > max_safe_integer) throw TrustError(Code::jcs_unsafe_integer, "integer exceeds 2^53-1");
+    } else if (json::is_int(v)) {
+        const auto n = json::get_sint(v);
+        if (n < -max_safe_integer) throw TrustError(Code::jcs_unsafe_integer, "integer exceeds 2^53-1");
         out += std::to_string(n);
-    } else if (yyjson_is_bool(v)) {
-        out += yyjson_get_bool(v) ? "true" : "false";
-    } else if (yyjson_is_null(v)) {
+    } else if (json::is_bool(v)) {
+        out += json::get_bool(v) ? "true" : "false";
+    } else if (json::is_null(v)) {
         out += "null";
     } else {
         throw TrustError(Code::jcs_invalid_json, "unsupported JSON value");
@@ -117,23 +89,27 @@ void append(yyjson_val* v, std::string& out, unsigned depth) {
 
 } // namespace
 
-std::string canonicalize(std::string_view json) {
-    if (json.size() > max_bytes) throw TrustError(Code::jcs_too_large, "payload exceeds 1 MiB");
-    Doc doc(yyjson_read(json.data(), json.size(), 0), yyjson_doc_free);
-    if (!doc) throw TrustError(Code::jcs_invalid_json, "invalid JSON or UTF-8");
+std::string canonicalize(std::string_view text) {
+    if (text.size() > max_bytes) throw TrustError(Code::jcs_too_large, "payload exceeds 1 MiB");
+    // RFC 8785 は "-0" を 0 に正規化する。
+    const auto doc = json::Document::parse(text, {json::default_max_depth, json::NegativeZero::integer_zero});
+    switch (doc.error()) {
+    case json::ParseError::none: break;
+    case json::ParseError::too_deep: throw TrustError(Code::jcs_too_deep, "nesting exceeds 128");
+    case json::ParseError::duplicate_key: throw TrustError(Code::jcs_duplicate_key, "duplicate object key");
+    case json::ParseError::invalid: throw TrustError(Code::jcs_invalid_json, "invalid JSON or UTF-8");
+    }
     std::string out;
-    out.reserve(json.size());
-    append(yyjson_doc_get_root(doc.get()), out, 0);
+    out.reserve(text.size());
+    append(doc.root(), out, 0);
     return out;
 }
 
 std::string quote(std::string_view utf8) {
-    // 不正な UTF-8 を通さないよう、yyjson の検証を経由する。
-    std::string probe;
-    append_quoted(utf8, probe);
-    Doc doc(yyjson_read(probe.data(), probe.size(), 0), yyjson_doc_free);
-    if (!doc) throw TrustError(Code::jcs_invalid_json, "invalid UTF-8 string");
-    return probe;
+    // 不正な UTF-8 を通さないよう、synergos_codec の検証を経由する。
+    auto quoted = json::quote(utf8);
+    if (!quoted) throw TrustError(Code::jcs_invalid_json, "invalid UTF-8 string");
+    return std::move(*quoted);
 }
 
 } // namespace synergos::trust::jcs

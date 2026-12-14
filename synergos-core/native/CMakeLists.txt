@@ -1,6 +1,6 @@
 add_library(synergos_version_native STATIC relative_path.cpp path_policy.cpp version_state.cpp manifest_versions.cpp manifest_codec.cpp)
 target_include_directories(synergos_version_native PUBLIC include)
-target_link_libraries(synergos_version_native PUBLIC synergos_native_options PRIVATE yyjson)
+target_link_libraries(synergos_version_native PUBLIC synergos_native_options PRIVATE synergos_codec)
 if(BUILD_TESTING)
   add_executable(synergos_version_test tests/version_test.cpp)
   target_link_libraries(synergos_version_test PRIVATE synergos_version_native)

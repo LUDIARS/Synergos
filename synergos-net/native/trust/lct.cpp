@@ -7,7 +7,6 @@
 #include "caveats.h"
 #include "json_read.h"
 #include "profile_rules.h"
-#include <yyjson.h>
 #include <algorithm>
 #include <array>
 #include <memory>
@@ -39,12 +38,7 @@ struct Block {
     std::int64_t iat{};
 };
 
-std::string write(yyjson_val* v) {
-    std::size_t len{};
-    std::unique_ptr<char, decltype(&std::free)> text(yyjson_val_write(v, 0, &len), std::free);
-    if (!text) fail(Code::lct_malformed, "cannot encode block body");
-    return jcs::canonicalize({text.get(), len});
-}
+std::string write(const json::Value* v) { return jcs::canonicalize(json::serialize(*v)); }
 
 struct Proof {
     std::optional<Seed> next_secret;
@@ -56,33 +50,33 @@ struct Parsed {
     Proof proof;
 };
 
-std::vector<Block> parse_blocks(yyjson_val* blocks);
+std::vector<Block> parse_blocks(const json::Value* blocks);
 
 Parsed parse_token(std::string_view token, bool require_sealed = false) {
     bounded(token.size(), max_token_bytes, "token bytes");
     std::vector<std::uint8_t> raw;
     try { raw = base64url_decode(token); } catch (const TrustError&) { fail(Code::lct_malformed, "token is not base64url"); }
-    const std::string json(raw.begin(), raw.end());
+    const std::string text(raw.begin(), raw.end());
     std::string canonical;
-    try { canonical = jcs::canonicalize(json); } catch (const TrustError& e) { fail(Code::lct_malformed, e.what()); }
-    if (canonical != json) fail(Code::lct_malformed, "token JSON is not in JCS form");
-    Doc doc(yyjson_read(json.data(), json.size(), 0), yyjson_doc_free);
-    auto* root = yyjson_doc_get_root(doc.get());
-    auto* v = yyjson_obj_get(root, "v");
-    auto* blocks = yyjson_obj_get(root, "blocks");
-    auto* proof = yyjson_obj_get(root, "proof");
-    if (!yyjson_is_obj(root) || yyjson_obj_size(root) != 3 || !is_int(v) || as_int(v) != 1 || !yyjson_is_arr(blocks)
-        || yyjson_arr_size(blocks) == 0 || !yyjson_is_obj(proof) || yyjson_obj_size(proof) != 1)
+    try { canonical = jcs::canonicalize(text); } catch (const TrustError& e) { fail(Code::lct_malformed, e.what()); }
+    if (canonical != text) fail(Code::lct_malformed, "token JSON is not in JCS form");
+    const auto doc = json::Document::parse(text); // JCS 正規形と照合済み
+    const auto* root = doc.root();
+    auto* v = json::get(root, "v");
+    auto* blocks = json::get(root, "blocks");
+    auto* proof = json::get(root, "proof");
+    if (!json::is_obj(root) || json::obj_size(root) != 3 || !is_int(v) || as_int(v) != 1 || !json::is_arr(blocks)
+        || json::arr_size(blocks) == 0 || !json::is_obj(proof) || json::obj_size(proof) != 1)
         fail(Code::lct_malformed, "token must be {v:1, blocks:[...], proof:{...}}");
-    bounded(yyjson_arr_size(blocks), max_blocks, "blocks");
+    bounded(json::arr_size(blocks), max_blocks, "blocks");
     Parsed parsed;
     parsed.blocks = parse_blocks(blocks);
-    if (require_sealed && !yyjson_is_str(yyjson_obj_get(proof, "seal")))
+    if (require_sealed && !json::is_str(json::get(proof, "seal")))
         fail(Code::lct_profile_forbidden, "presentation requires a sealed token");
     try {
-        if (auto* secret = yyjson_obj_get(proof, "next_secret"); yyjson_is_str(secret))
+        if (auto* secret = json::get(proof, "next_secret"); json::is_str(secret))
             parsed.proof.next_secret = base64url_decode_fixed<32>(sv(secret));
-        else if (auto* seal = yyjson_obj_get(proof, "seal"); yyjson_is_str(seal))
+        else if (auto* seal = json::get(proof, "seal"); json::is_str(seal))
             parsed.proof.seal = base64url_decode_fixed<64>(sv(seal));
         else
             fail(Code::lct_malformed, "proof must be next_secret or seal");
@@ -93,20 +87,20 @@ Parsed parse_token(std::string_view token, bool require_sealed = false) {
     return parsed;
 }
 
-std::vector<Block> parse_blocks(yyjson_val* blocks) {
+std::vector<Block> parse_blocks(const json::Value* blocks) {
     std::vector<Block> out;
-    auto it = yyjson_arr_iter_with(blocks);
-    while (auto* item = yyjson_arr_iter_next(&it)) {
-        auto* body = yyjson_obj_get(item, "body");
-        auto* sig = yyjson_obj_get(item, "sig");
-        if (!yyjson_is_obj(item) || yyjson_obj_size(item) != 2 || !yyjson_is_obj(body) || !yyjson_is_str(sig))
+    for (const auto& element : *json::arr(blocks)) {
+        const auto* item = &element;
+        auto* body = json::get(item, "body");
+        auto* sig = json::get(item, "sig");
+        if (!json::is_obj(item) || json::obj_size(item) != 2 || !json::is_obj(body) || !json::is_str(sig))
             fail(Code::lct_malformed, "block must be {body, sig}");
         const bool first = out.empty();
         const std::size_t expected_keys = first ? 6 : 3;
-        auto* bv = yyjson_obj_get(body, "v");
-        auto* caveats = yyjson_obj_get(body, "caveats");
-        auto* next = yyjson_obj_get(body, "next_pub");
-        if (yyjson_obj_size(body) != expected_keys || !is_int(bv) || as_int(bv) != 1 || !yyjson_is_str(next))
+        auto* bv = json::get(body, "v");
+        auto* caveats = json::get(body, "caveats");
+        auto* next = json::get(body, "next_pub");
+        if (json::obj_size(body) != expected_keys || !is_int(bv) || as_int(bv) != 1 || !json::is_str(next))
             fail(Code::lct_malformed, "unexpected block body fields");
         Block b;
         b.body_json = write(body);
@@ -116,10 +110,10 @@ std::vector<Block> parse_blocks(yyjson_val* blocks) {
             b.sig = base64url_decode_fixed<64>(sv(sig));
         } catch (const TrustError&) { fail(Code::lct_malformed, "bad key or signature encoding"); }
         if (first) {
-            auto* kid = yyjson_obj_get(body, "kid");
-            auto* profile = yyjson_obj_get(body, "profile");
-            auto* iat = yyjson_obj_get(body, "iat");
-            if (!yyjson_is_str(kid) || !yyjson_is_str(profile) || !is_int(iat)) fail(Code::lct_malformed, "block 0 needs kid, profile, iat");
+            auto* kid = json::get(body, "kid");
+            auto* profile = json::get(body, "profile");
+            auto* iat = json::get(body, "iat");
+            if (!json::is_str(kid) || !json::is_str(profile) || !is_int(iat)) fail(Code::lct_malformed, "block 0 needs kid, profile, iat");
             b.kid = std::string(sv(kid));
             b.profile = parse_profile(sv(profile));
             if (!b.profile) fail(Code::lct_malformed, "unknown profile");

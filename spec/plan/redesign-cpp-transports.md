@@ -540,10 +540,10 @@ class PeerSession {                                  // 認証・SESS・CapSet �
 | HTTP/1.1 の解析 | llhttp | MIT | ○ / ○ / ○ | Node.js が使っている解析器で、fuzz の実績がある | 自前 |
 | WebSocket | 自前の RFC 6455 codec | — | ○ / ○ / ○ | 上限と実行器を自分で持つため | Boost.Beast |
 | mDNS | 自前の最小実装 | — | ○ / ○ / ○ | 目隠し beacon に必要な分だけ | mjansson/mdns |
-| 既存 | Monocypher 4.0.2 (trust 層)、yyjson | CC0 or BSD-2 / MIT | 既存 | 変更しない | — |
+| 既存 | Monocypher 4.0.2 (trust 層)、Lapilli::core の `lapilli::json` (nlohmann_json 3.11.3。L1 `synergos_codec`、SPEC-SY-json-codec) | CC0 or BSD-2 / LUDIARS 自前・MIT | 既存 | 変更しない | — |
 
 - ピン留めの方針:
-  - CMake で取り込める依存 (ngtcp2、nghttp3、libdatachannel、llhttp) は、既存の書き方 (ルート `CMakeLists.txt` の yyjson、`synergos-net/native/trust/CMakeLists.txt` の Monocypher) に合わせ、`FetchContent_Declare(<name> URL <release tarball or commit archive> URL_HASH SHA256=<hash> DOWNLOAD_EXTRACT_TIMESTAMP TRUE)` で固定する。git の tag 指定は使わない (tag は付け替えられる)。
+  - CMake で取り込める依存 (ngtcp2、nghttp3、libdatachannel、llhttp) は、既存の書き方 (`synergos-net/native/trust/CMakeLists.txt` の Monocypher。tarball に長いパスを含む Boost は `cmake/SynergosBoostJson.cmake` が展開を絞る) に合わせ、`FetchContent_Declare(<name> URL <release tarball or commit archive> URL_HASH SHA256=<hash> DOWNLOAD_EXTRACT_TIMESTAMP TRUE)` で固定する。git の tag 指定は使わない (tag は付け替えられる)。
   - OpenSSL は CMake のプロジェクトではなく、Perl の `Configure` でビルドする。Windows では NASM も要る (アセンブリの最適化)。そのため FetchContent でその場ビルドはせず、全体構成文書の `SYNERGOS_DEPS_PREFIX` (事前ビルド済みの依存を `find_package` で使う経路) での事前ビルドを必須にする。事前ビルドの手順は、source の URL + SHA-256 と同じ承認行から作る。
   - ビルド用の道具 (Strawberry Perl などの Perl、NASM) も `deps-approvals.json` の承認行に入れる (`{name, version, url, sha256, license, role: "build-tool"}`)。成果物には入らないが、供給網の一部として扱う。
   - XP0 で OpenSSL 単体のビルド時間とピークメモリを、Windows・Linux・macOS で計測して記録する (全体構成文書のビルドメモリの基準記録と同じ表に載せる)。

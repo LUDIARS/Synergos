@@ -4,13 +4,24 @@
     {
       "file": "synergos-custody/native/capability_gate.cpp",
       "standard": "c++20",
-      "includes": ["synergos-custody/native/include", "synergos-net/native/trust/include"],
-      "packages": ["yyjson"]
+      "includes": [
+        "synergos-custody/native/include",
+        "synergos-net/native/trust/include",
+        "synergos-ipc/native/codec/include"
+      ],
+      "packages": [
+        "synergos-lapilli-38ad992",
+        "discutere-lorica-cab4f120",
+        "odeum-json-3-11-3"
+      ]
     },
     {
       "file": "synergos-custody/native/tests/capability_gate_test.cpp",
       "standard": "c++20",
-      "includes": ["synergos-custody/native/include", "synergos-net/native/trust/include"]
+      "includes": [
+        "synergos-custody/native/include",
+        "synergos-net/native/trust/include"
+      ]
     },
     {
       "file": "fuzz/replay_main.cpp",
@@ -77,10 +88,13 @@
       "file": "synergos-core/native/manifest_codec.cpp",
       "standard": "c++20",
       "includes": [
-        "synergos-core/native/include"
+        "synergos-core/native/include",
+        "synergos-ipc/native/codec/include"
       ],
       "packages": [
-        "yyjson"
+        "synergos-lapilli-38ad992",
+        "discutere-lorica-cab4f120",
+        "odeum-json-3-11-3"
       ]
     },
     {
@@ -88,9 +102,6 @@
       "standard": "c++20",
       "includes": [
         "synergos-core/native/include"
-      ],
-      "packages": [
-        "yyjson"
       ]
     },
     {
@@ -98,9 +109,6 @@
       "standard": "c++20",
       "includes": [
         "synergos-core/native/include"
-      ],
-      "packages": [
-        "yyjson"
       ]
     },
     {
@@ -122,19 +130,19 @@
       "standard": "c++20",
       "includes": [
         "synergos-core/native/include"
-      ],
-      "packages": [
-        "yyjson"
       ]
     },
     {
       "file": "synergos-custody/native/canonical.cpp",
       "standard": "c++20",
       "includes": [
-        "synergos-custody/native/include"
+        "synergos-custody/native/include",
+        "synergos-ipc/native/codec/include"
       ],
       "packages": [
-        "yyjson"
+        "synergos-lapilli-38ad992",
+        "discutere-lorica-cab4f120",
+        "odeum-json-3-11-3"
       ]
     },
     {
@@ -142,9 +150,6 @@
       "standard": "c++20",
       "includes": [
         "synergos-custody/native/include"
-      ],
-      "packages": [
-        "yyjson"
       ]
     },
     {
@@ -152,9 +157,6 @@
       "standard": "c++20",
       "includes": [
         "synergos-custody/native/include"
-      ],
-      "packages": [
-        "yyjson"
       ]
     },
     {
@@ -162,9 +164,6 @@
       "standard": "c++20",
       "includes": [
         "synergos-custody/native/include"
-      ],
-      "packages": [
-        "yyjson"
       ]
     },
     {
@@ -172,9 +171,6 @@
       "standard": "c++20",
       "includes": [
         "synergos-custody/native/include"
-      ],
-      "packages": [
-        "yyjson"
       ]
     },
     {
@@ -182,9 +178,6 @@
       "standard": "c++20",
       "includes": [
         "synergos-custody/native/include"
-      ],
-      "packages": [
-        "yyjson"
       ]
     },
     {
@@ -192,9 +185,6 @@
       "standard": "c++20",
       "includes": [
         "synergos-custody/native/include"
-      ],
-      "packages": [
-        "yyjson"
       ]
     },
     {
@@ -257,10 +247,13 @@
       "file": "synergos-net/native/trust/caveats.cpp",
       "standard": "c++20",
       "includes": [
-        "synergos-net/native/trust/include"
+        "synergos-net/native/trust/include",
+        "synergos-ipc/native/codec/include"
       ],
       "packages": [
-        "yyjson",
+        "synergos-lapilli-38ad992",
+        "discutere-lorica-cab4f120",
+        "odeum-json-3-11-3",
         "monocypher",
         "monocypher-ed25519"
       ]
@@ -272,7 +265,6 @@
         "synergos-net/native/trust/include"
       ],
       "packages": [
-        "yyjson",
         "monocypher",
         "monocypher-ed25519"
       ]
@@ -284,7 +276,6 @@
         "synergos-net/native/trust/include"
       ],
       "packages": [
-        "yyjson",
         "monocypher",
         "monocypher-ed25519"
       ]
@@ -296,7 +287,6 @@
         "synergos-net/native/trust/include"
       ],
       "packages": [
-        "yyjson",
         "monocypher",
         "monocypher-ed25519"
       ]
@@ -305,10 +295,13 @@
       "file": "synergos-net/native/trust/jcs.cpp",
       "standard": "c++20",
       "includes": [
-        "synergos-net/native/trust/include"
+        "synergos-net/native/trust/include",
+        "synergos-ipc/native/codec/include"
       ],
       "packages": [
-        "yyjson",
+        "synergos-lapilli-38ad992",
+        "discutere-lorica-cab4f120",
+        "odeum-json-3-11-3",
         "monocypher",
         "monocypher-ed25519"
       ]
@@ -317,10 +310,13 @@
       "file": "synergos-net/native/trust/lct.cpp",
       "standard": "c++20",
       "includes": [
-        "synergos-net/native/trust/include"
+        "synergos-net/native/trust/include",
+        "synergos-ipc/native/codec/include"
       ],
       "packages": [
-        "yyjson",
+        "synergos-lapilli-38ad992",
+        "discutere-lorica-cab4f120",
+        "odeum-json-3-11-3",
         "monocypher",
         "monocypher-ed25519"
       ]
@@ -329,10 +325,13 @@
       "file": "synergos-net/native/trust/profile_rules.cpp",
       "standard": "c++20",
       "includes": [
-        "synergos-net/native/trust/include"
+        "synergos-net/native/trust/include",
+        "synergos-ipc/native/codec/include"
       ],
       "packages": [
-        "yyjson",
+        "synergos-lapilli-38ad992",
+        "discutere-lorica-cab4f120",
+        "odeum-json-3-11-3",
         "monocypher",
         "monocypher-ed25519"
       ]
@@ -341,10 +340,13 @@
       "file": "synergos-net/native/trust/receipt.cpp",
       "standard": "c++20",
       "includes": [
-        "synergos-net/native/trust/include"
+        "synergos-net/native/trust/include",
+        "synergos-ipc/native/codec/include"
       ],
       "packages": [
-        "yyjson",
+        "synergos-lapilli-38ad992",
+        "discutere-lorica-cab4f120",
+        "odeum-json-3-11-3",
         "monocypher",
         "monocypher-ed25519"
       ]
@@ -353,10 +355,13 @@
       "file": "synergos-net/native/trust/tests/token_surgery.cpp",
       "standard": "c++20",
       "includes": [
-        "synergos-net/native/trust/include"
+        "synergos-net/native/trust/include",
+        "synergos-ipc/native/codec/include"
       ],
       "packages": [
-        "yyjson"
+        "synergos-lapilli-38ad992",
+        "discutere-lorica-cab4f120",
+        "odeum-json-3-11-3"
       ]
     },
     {
@@ -364,49 +369,58 @@
       "standard": "c++20",
       "includes": [
         "synergos-net/native/trust/include"
-      ],
-      "packages": [
-        "yyjson"
       ]
     },
     {
       "file": "synergos-net/native/trust/tests/vector_gen.cpp",
       "standard": "c++20",
       "includes": [
-        "synergos-net/native/trust/include"
+        "synergos-net/native/trust/include",
+        "synergos-ipc/native/codec/include"
       ],
       "packages": [
-        "yyjson"
+        "synergos-lapilli-38ad992",
+        "discutere-lorica-cab4f120",
+        "odeum-json-3-11-3"
       ]
     },
     {
       "file": "synergos-net/native/trust/tests/vector_gen_lct.cpp",
       "standard": "c++20",
       "includes": [
-        "synergos-net/native/trust/include"
+        "synergos-net/native/trust/include",
+        "synergos-ipc/native/codec/include"
       ],
       "packages": [
-        "yyjson"
+        "synergos-lapilli-38ad992",
+        "discutere-lorica-cab4f120",
+        "odeum-json-3-11-3"
       ]
     },
     {
       "file": "synergos-net/native/trust/tests/vector_gen_receipt.cpp",
       "standard": "c++20",
       "includes": [
-        "synergos-net/native/trust/include"
+        "synergos-net/native/trust/include",
+        "synergos-ipc/native/codec/include"
       ],
       "packages": [
-        "yyjson"
+        "synergos-lapilli-38ad992",
+        "discutere-lorica-cab4f120",
+        "odeum-json-3-11-3"
       ]
     },
     {
       "file": "synergos-net/native/trust/tests/vectors.cpp",
       "standard": "c++20",
       "includes": [
-        "synergos-net/native/trust/include"
+        "synergos-net/native/trust/include",
+        "synergos-ipc/native/codec/include"
       ],
       "packages": [
-        "yyjson"
+        "synergos-lapilli-38ad992",
+        "discutere-lorica-cab4f120",
+        "odeum-json-3-11-3"
       ]
     },
     {
@@ -430,10 +444,13 @@
       "standard": "c++20",
       "includes": [
         "synergos-custody/native/include",
-        "synergos-net/native/trust/include"
+        "synergos-net/native/trust/include",
+        "synergos-ipc/native/codec/include"
       ],
       "packages": [
-        "yyjson"
+        "synergos-lapilli-38ad992",
+        "discutere-lorica-cab4f120",
+        "odeum-json-3-11-3"
       ]
     },
     {
@@ -457,9 +474,6 @@
       "standard": "c++20",
       "includes": [
         "synergos-core/native/include"
-      ],
-      "packages": [
-        "yyjson"
       ]
     },
     {
@@ -467,6 +481,42 @@
       "standard": "c++20",
       "includes": [
         "synergos-core/native/include"
+      ]
+    },
+    {
+      "file": "synergos-ipc/native/codec/json.cpp",
+      "standard": "c++20",
+      "includes": [
+        "synergos-ipc/native/codec/include"
+      ],
+      "packages": [
+        "synergos-lapilli-38ad992",
+        "discutere-lorica-cab4f120",
+        "odeum-json-3-11-3"
+      ]
+    },
+    {
+      "file": "synergos-ipc/native/codec/tests/json_test.cpp",
+      "standard": "c++20",
+      "includes": [
+        "synergos-ipc/native/codec/include"
+      ],
+      "packages": [
+        "synergos-lapilli-38ad992",
+        "discutere-lorica-cab4f120",
+        "odeum-json-3-11-3"
+      ]
+    },
+    {
+      "file": "fuzz/targets/codec.json.cpp",
+      "standard": "c++20",
+      "includes": [
+        "synergos-ipc/native/codec/include"
+      ],
+      "packages": [
+        "synergos-lapilli-38ad992",
+        "discutere-lorica-cab4f120",
+        "odeum-json-3-11-3"
       ]
     }
   ],

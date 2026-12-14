@@ -391,7 +391,7 @@
       "status": "defined",
       "owner_doc": "spec/plan/redesign-cpp-architecture.md",
       "owner_section": "2.4 層の契約",
-      "definition_sha256": "a5652bbb600a695cdc34f23c13b1071970bdeb5dbc364a576a80543e28b6f150"
+      "definition_sha256": "022f606f7492bcbae8d4f2c4a3feb8da08a116eb2d7f34a8338ea334e471f0fc"
     },
     {
       "id": "SPEC-SY-arch-structured-concurrency",
@@ -706,6 +706,14 @@
       "definition_sha256": "ae3b8c07ade3d67b5ddb149968cfaac0d3297d0acd23162ce532cc099d895a84"
     },
     {
+      "id": "SPEC-SY-json-codec",
+      "owner_repo": "Synergos",
+      "status": "defined",
+      "owner_doc": "spec/plan/redesign-cpp-architecture.md",
+      "owner_section": "5.1.1 JSON",
+      "definition_sha256": "d20a652c5e8938ee40a46e88dbbd0bdc1a72736bbae99deaf07c2a24e8f5df49"
+    },
+    {
       "id": "SPEC-SY-lct-v1",
       "owner_repo": "Synergos",
       "status": "defined",
@@ -783,7 +791,7 @@
       "status": "defined",
       "owner_doc": "spec/feature/native-custody-request.md",
       "owner_section": "[id: SPEC-SY-native-custody-request-boundary] Bind a sealed capability to one request",
-      "definition_sha256": "535f847d0562164b418c3f7f720f76ca29a0d7fd9d3a1f1f4aef975617ce7035"
+      "definition_sha256": "ce598dfa104b8ca86ac111855a05607ae6dadca04882da99bcd28ffc4a59fa4e"
     },
     {
       "id": "SPEC-SY-native-framing",

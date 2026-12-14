@@ -22,6 +22,7 @@ function(synergos_fuzz_target decoder_id)
 endfunction()
 
 synergos_fuzz_target(ipc.frame synergos_ipc_native)
+synergos_fuzz_target(codec.json synergos_codec)
 synergos_fuzz_target(core.manifest synergos_version_native)
 synergos_fuzz_target(core.version_state synergos_version_native)
 synergos_fuzz_target(custody.canonical synergos_custody_native)

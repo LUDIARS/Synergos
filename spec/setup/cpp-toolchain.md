@@ -6,13 +6,16 @@ C++20 is required. Native targets compile with warnings as errors, without
 compiler language extensions. CMake minimum 3.25 is an interface requirement,
 not a claim that every supported compiler/version has been verified.
 
-JSON metadata uses [yyjson 0.12.0](https://github.com/ibireme/yyjson/releases/tag/0.12.0)
-(MIT), pinned to upstream commit 8b4a38dc994a110abaec8a400615567bd996105f
-and the archive SHA-256 in CMake. Its upstream LICENSE is retained in fetched
-source. It replaces nlohmann/json; the two libraries are not both dependencies.
-Only JSON reading/writing is required. Non-standard JSON, incremental reading,
-JSON Pointer/Patch utilities and custom fast floating conversion are disabled.
-UTF-8 validation remains enabled. No sibling-repository dependency is used.
+JSON uses the LUDIARS common C++ library Lapilli::core (`lapilli::json`, from
+LUDIARS/Lapilli `native/`), which is built on nlohmann_json 3.11.3 (MIT) and on
+LUDIARS/Lorica. `cmake/SynergosLapilli.cmake` pins all three by commit or release
+archive and SHA-256, and builds only `Lapilli::core`. It is the only JSON
+implementation and the same one the other LUDIARS C++ code uses (it replaced
+Boost.JSON, which had replaced yyjson). Every native target reaches it through
+the L1 `synergos_codec` wrapper, which reads with `lapilli::json::parse_strict`:
+strict RFC 8259 with UTF-8 validation that also rejects duplicate keys, a byte
+order mark, `-0` and numbers that overflow a double (SPEC-SY-json-codec).
+Basic building blocks such as this belong in Lapilli rather than in Synergos.
 Other transport/crypto/UI dependencies must be pinned and licensed before their
 integration. A library build does not establish runtime parity.
 

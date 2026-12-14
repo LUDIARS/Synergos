@@ -14,7 +14,12 @@ Clang executables. Its `includePackages` provides these package names:
 
 | Name | Header directory from the pinned source archive |
 | --- | --- |
-| `yyjson` | yyjson `8b4a38dc994a110abaec8a400615567bd996105f`, `src` |
+| `synergos-lapilli-38ad992` | LUDIARS/Lapilli at commit `38ad9925e37dc83810440e77980061c7337db041` (pinned in `cmake/SynergosLapilli.cmake`), `native/include` |
+| `discutere-lorica-cab4f120` | LUDIARS/Lorica at the commit pinned in `cmake/SynergosLapilli.cmake`, `include` |
+| `odeum-json-3-11-3` | nlohmann_json `3.11.3` release `json.tar.xz`, `include` |
+
+The Lorica and nlohmann_json package names are the ones LUDIARS/Lapilli
+already uses in its own `praesidium.json`, so one host package serves both.
 | `monocypher` | Monocypher `4.0.2`, `src` |
 | `monocypher-ed25519` | Monocypher `4.0.2`, `src/optional` |
 
@@ -25,13 +30,14 @@ Preserve existing compiler settings and unrelated packages when adding aliases.
 
 Use the same archives fixed by the root and trust CMake definitions:
 
-- yyjson archive SHA256:
-  `94e9c90f8f12d8329f2c0756782d21e5c278729023cd2c5fe47e323a35947ed6`.
+- Lapilli and Lorica archives: the commits and SHA256 in `cmake/SynergosLapilli.cmake`.
+- nlohmann_json archive (`json.tar.xz`, v3.11.3) SHA256:
+  `d6c65aca6b1ed68e7a182f4757257b107ae403032760ed6ef121c9d55e81757d`.
 - Monocypher archive SHA256:
   `bc1ca30b1b2654e4e7daf2492c0d204200e55137f23fda6b7142fd7d523bd6b4`.
 
-Verify archive hashes before extracting the three headers and their license
-files. These inspection headers are not a substitute for the pinned dependency
+Verify archive hashes before extracting the headers and their license files
+(`LICENSE.MIT` for nlohmann_json). These inspection headers are not a substitute for the pinned dependency
 sources used by the actual CMake build. A header alias is not a claim that the
 third-party implementation has been analyzed.
 
