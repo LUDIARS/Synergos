@@ -2,8 +2,17 @@
 
 Initial verified build environment: CMake 4.1.2; Visual Studio 2022 Community,
 MSVC 19.39.33523.0 / tools 14.39.33519; Windows SDK 10.0.19041.0; target x64.
-C++20 is required. Native targets compile with warnings as errors, without
-compiler language extensions. CMake minimum 3.25 is an interface requirement,
+C++23 is required (since 2026-12-18; C++20 before). MSVC 19.52 or newer compiles
+with `/std:c++23`, older MSVC with `/std:c++latest` (`lorica_use_iso_cxx23`).
+Native targets compile with warnings as errors, without
+compiler language extensions. Every target this repository builds (libraries,
+tests, fuzz replay runners and the vendored Monocypher) takes Lorica's baseline
+hardening profile through `lorica_harden_target`; the root `CMakeLists.txt`
+walks the repository's directories, so a new target needs no extra line. The
+`SYNERGOS_FUZZ` build (ASan and coverage instrumentation) is not hardened.
+The C++23 build and the hardening were compiled on Windows with clang-cl 22.1
+(Ninja, lld-link) and with MSVC 19.52; Linux compilers have not been tried. CMake
+minimum 3.25 is an interface requirement,
 not a claim that every supported compiler/version has been verified.
 
 JSON uses the LUDIARS common C++ library Lapilli::core (`lapilli::json`, from

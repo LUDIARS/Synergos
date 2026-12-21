@@ -1,7 +1,7 @@
 # Native preflight configuration
 
 `praesidium.json` declares every tracked native translation unit for Revisor's
-compiler-only preflight. It uses C++20, the include directory of the owning
+compiler-only preflight. It uses C++23, the include directory of the owning
 CMake target and the external header packages that target actually consumes.
 It does not select an executable, arbitrary compiler flags or external paths.
 The quality-gates domain owns this inspection manifest.
@@ -14,8 +14,8 @@ Clang executables. Its `includePackages` provides these package names:
 
 | Name | Header directory from the pinned source archive |
 | --- | --- |
-| `synergos-lapilli-38ad992` | LUDIARS/Lapilli at commit `38ad9925e37dc83810440e77980061c7337db041` (pinned in `cmake/SynergosLapilli.cmake`), `native/include` |
-| `discutere-lorica-cab4f120` | LUDIARS/Lorica at the commit pinned in `cmake/SynergosLapilli.cmake`, `include` |
+| `lp-ddb3a35b0099` | LUDIARS/Lapilli at commit `ddb3a35b009984e492e29c0a25997b68fbae0d78` (pinned in `cmake/SynergosLapilli.cmake`), `native/include`. A Structor header package (`structor headers fetch --project Lp --rev <commit> --include native/include`), not an entry of `praesidium.host.json`. |
+| `lr-8ca65b83061d` | LUDIARS/Lorica at commit `8ca65b83061d828f2b4cb044c50e0ba20214e64e` (pinned in `cmake/SynergosLapilli.cmake`), `include`. A Structor header package (`structor headers fetch --project Lr --rev <commit>`), not an entry of `praesidium.host.json`. |
 | `odeum-json-3-11-3` | nlohmann_json `3.11.3` release `json.tar.xz`, `include` |
 
 The Lorica and nlohmann_json package names are the ones LUDIARS/Lapilli

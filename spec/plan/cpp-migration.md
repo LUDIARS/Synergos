@@ -22,7 +22,7 @@ alter authorization checks to force a link; the link remains unregistered.
 
 ## Architecture and domain ownership
 
-Use C++20, exception-safe RAII, explicit resource ownership, and CMake. The
+Use C++23 (C++20 until 2026-12-18), exception-safe RAII, explicit resource ownership, and CMake. The
 language deviates from the default Rust client stack by explicit user request.
 Keep existing module boundaries: network-transport (net, relay, IPC), mesh-core
 (daemon, versions, history, hooks), opaque-custody, control-plane, desktop-gui,
